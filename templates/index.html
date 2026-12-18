@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Placement Prediction</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 800px;
+            margin: auto;
+            background: url("{{ url_for('static', filename='image.jpg') }}") no-repeat center center fixed;
+            background-size: cover;
+            color: #222;
+        }
+        h2 { 
+            text-align: center; 
+            background: rgba(255,255,255,0.7); 
+            padding: 10px; 
+            border-radius: 8px; 
+        }
+        form { 
+            margin-bottom: 20px; 
+            background: rgba(255,255,255,0.85); 
+            padding: 15px; 
+            border-radius: 10px; 
+        }
+        form input[type="number"] { 
+            width: 200px; 
+            padding: 6px; 
+            margin: 6px 0; 
+            border: 1px solid #ccc; 
+            border-radius: 4px; 
+        }
+        .submit { 
+            padding: 8px 14px; 
+            font-size: 1rem; 
+            border-radius: 6px; 
+            border: none; 
+            background: #007BFF; 
+            color: white; 
+            cursor: pointer; 
+        }
+        .submit:hover { background: #0056b3; }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255,255,255,0.85);
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        .prob { 
+            color: #333; 
+            margin-bottom: 10px; 
+            font-size: 1.1em; 
+        }
+
+        .explanation { margin-top: 15px; }
+        .feat { 
+            padding: 6px 10px; 
+            border-radius: 8px; 
+            display: inline-block; 
+            margin: 6px 6px 6px 0; 
+            font-weight: 600; 
+            font-size: 0.9em;
+        }
+        .weak { 
+            background: #ffecec; 
+            color: #a40000; 
+            border: 1px solid #f5c2c2; 
+        }
+        .strong { 
+            background: #ecffe9; 
+            color: #006600; 
+            border: 1px solid #c2f5c7; 
+        }
+        .impact { 
+            font-weight: 400; 
+            font-size: 0.8em; 
+            margin-left: 4px; 
+            color: #555; 
+        }
+    </style>
+</head>
+<body>
+    <h2>🎓 Placement Prediction</h2>
+
+    <form action="/" method="post">
+        IQ: <input type="number" name="iq" step="0.1" required><br>
+        CGPA: <input type="number" name="cgpa" step="0.01" required><br>
+        Internship (number): <input type="number" name="internship" step="1" required><br>
+        Project (number): <input type="number" name="project" step="1" required><br>
+        Previous Result (%): <input type="number" name="prev_sem" step="0.1" required><br>
+        Communication (out of 10): <input type="number" name="comm_skill" step="0.1" required><br>
+        Certificates (number): <input type="number" name="certificate" step="1" required><br><br>
+
+        <input class="submit" type="submit" value="Predict">
+    </form>
+
+    <div class="result">
+        {% if prediction %}
+            <h3>{{ prediction }}</h3>
+        {% endif %}
+
+        {% if probability %}
+            <div class="prob">{{ probability }}</div>
+        {% endif %}
+
+        {% if explanation %}
+            <div class="explanation">
+                {% if "Lacking factor" in explanation or "Lacking factors" in explanation %}
+                    <h4>🔴 Lacking factors:</h4>
+                    {% set parts = explanation.replace("Lacking factors:", "").replace("Lacking factor:", "").split(",") %}
+                    {% for part in parts %}
+                        <span class="feat weak">{{ part.strip() }}</span>
+                    {% endfor %}
+                {% elif "Strongest positive factor" in explanation or "Strongest positive factors" in explanation %}
+                    <h4>🟢 Strong contributing factors:</h4>
+                    {% set parts = explanation.replace("Strongest positive factors:", "").replace("Strongest positive factor:", "").split(",") %}
+                    {% for part in parts %}
+                        <span class="feat strong">{{ part.strip() }}</span>
+                    {% endfor %}
+                {% else %}
+                    <p>{{ explanation }}</p>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
